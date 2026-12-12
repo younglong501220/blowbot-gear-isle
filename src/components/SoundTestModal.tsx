@@ -11,16 +11,16 @@ export const SoundTestModal: React.FC<SoundTestModalProps> = ({ isOpen, onClose 
   if (!isOpen) return null;
 
   const sfxList = [
-    { name: '跳躍音效 (Jump)', fn: () => audio.playJump(), desc: '卡比正常起跳上升音' },
-    { name: '飛行拍翅 (Fly Flap)', fn: () => audio.playFly(), desc: '吸氣膨脹後的輕盈拍翅' },
-    { name: '吐出星星彈 (Star Spit)', fn: () => audio.playSpitStar(), desc: '含著敵人發射貫穿星星' },
-    { name: '吐出空氣彈 (Air Puff)', fn: () => audio.playSpitPuff(), desc: '空中釋放氣流並下降' },
-    { name: '吞下肚 (Swallow Gulp)', fn: () => audio.playSwallow(), desc: '將含著的敵人消化得分' },
+    { name: '跳躍音效 (Jump)', fn: () => audio.playJump(), desc: '小機起跳上升音' },
+    { name: '螺旋槳 (Propeller)', fn: () => audio.playFly(), desc: '展開頭頂螺旋槳浮空' },
+    { name: '發射廢鐵方塊 (Scrap Shot)', fn: () => audio.playSpitStar(), desc: '把吸入的敵人壓成方塊射出' },
+    { name: '蒸氣彈 (Steam Puff)', fn: () => audio.playSpitPuff(), desc: '空中噴出蒸氣並下降' },
+    { name: '回收 (Recycle)', fn: () => audio.playSwallow(), desc: '把吸入的敵人回收成能源' },
     { name: '受傷打擊 (Hit)', fn: () => audio.playHit(), desc: '撞到怪物或受擊音效' },
-    { name: '磚塊粉碎 (Break Block)', fn: () => audio.playBreakBlock(), desc: '星星彈擊碎星星磚塊' },
-    { name: '拾取道具 (Maxim Tomato)', fn: () => audio.playItem(), desc: '吃到番茄或蘋果補血' },
-    { name: '風語之樹風暴 (Whispy Gust)', fn: () => audio.playWhispyGust(), desc: '第一關 Boss 吹出氣流' },
-    { name: '關卡過關慶祝 (Stage Clear)', fn: () => audio.playStageClear(), desc: '初代卡比勝利之舞音樂' },
+    { name: '木箱粉碎 (Break Crate)', fn: () => audio.playBreakBlock(), desc: '廢鐵方塊擊碎木箱' },
+    { name: '拾取道具 (Power Cell)', fn: () => audio.playItem(), desc: '撿到電池或螺帽補血' },
+    { name: '鏽風車排氣 (Mill Gust)', fn: () => audio.playMillGust(), desc: '第一關 Boss 吹出氣流' },
+    { name: '關卡過關慶祝 (Stage Clear)', fn: () => audio.playStageClear(), desc: '過關勝利短曲' },
     { name: '遊戲結束 (Game Over)', fn: () => audio.playGameOver(), desc: '生命的下行悲歌' },
   ];
 
@@ -44,7 +44,7 @@ export const SoundTestModal: React.FC<SoundTestModalProps> = ({ isOpen, onClose 
 
         <div className="mb-4 p-3 bg-neutral-800/60 rounded-lg flex items-center justify-between border border-neutral-700/60">
           <div>
-            <div className="font-semibold text-neutral-200">Green Greens 主題背景音樂</div>
+            <div className="font-semibold text-neutral-200">齒輪島主題背景音樂</div>
             <div className="text-xs text-neutral-400">Web Audio 即時合成方波與三角波旋律</div>
           </div>
           <button

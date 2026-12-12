@@ -1,4 +1,4 @@
-// 8-bit Web Audio Synthesizer for Kirby's Dream Land (1992 GB Tribute)
+// 8-bit Web Audio synthesizer for BLOWBOT (original music)
 
 class ChiptuneAudioEngine {
   private ctx: AudioContext | null = null;
@@ -279,7 +279,7 @@ class ChiptuneAudioEngine {
     });
   }
 
-  playWhispyGust() {
+  playMillGust() {
     this.init();
     if (!this.ctx || this.isMuted) return;
     const t = this.ctx.currentTime;
@@ -303,19 +303,19 @@ class ChiptuneAudioEngine {
     if (!this.ctx || this.isMuted) return;
     const t = this.ctx.currentTime;
 
-    // Classic 1992 Kirby Dance Fanfare!
-    // G4, C5, E5, G5, F5, E5, D5, C5...
+    // Original stage-clear jingle
     const melody = [
-      { note: 392.0, dur: 0.14 }, // G4
-      { note: 523.25, dur: 0.14 }, // C5
-      { note: 659.25, dur: 0.14 }, // E5
-      { note: 783.99, dur: 0.28 }, // G5
-      { note: 659.25, dur: 0.14 }, // E5
-      { note: 783.99, dur: 0.35 }, // G5
-      { note: 880.0, dur: 0.18 },  // A5
-      { note: 783.99, dur: 0.18 }, // G5
-      { note: 659.25, dur: 0.18 }, // E5
-      { note: 523.25, dur: 0.45 }, // C5
+      { note: 349.23, dur: 0.12 }, // F4
+      { note: 440.0, dur: 0.12 },  // A4
+      { note: 587.33, dur: 0.12 }, // D5
+      { note: 523.25, dur: 0.24 }, // C5
+      { note: 466.16, dur: 0.12 }, // Bb4
+      { note: 523.25, dur: 0.12 }, // C5
+      { note: 698.46, dur: 0.36 }, // F5
+      { note: 659.25, dur: 0.12 }, // E5
+      { note: 698.46, dur: 0.12 }, // F5
+      { note: 783.99, dur: 0.12 }, // G5
+      { note: 698.46, dur: 0.5 },  // F5
     ];
 
     let offset = 0;
@@ -374,7 +374,7 @@ class ChiptuneAudioEngine {
     });
   }
 
-  // --- Background Music: Iconic Green Greens Chiptune Loop ---
+  // --- Background Music: original "Gear Isle" chiptune loop ---
 
   startBGM() {
     if (this.bgmPlaying || !this.isMusicEnabled) return;
@@ -396,38 +396,39 @@ class ChiptuneAudioEngine {
   private scheduleNextBgmStep() {
     if (!this.bgmPlaying || !this.isMusicEnabled || !this.ctx) return;
 
-    // Green Greens main theme motif in C Major
-    // Note frequencies (Hz)
-    const C4 = 261.63, D4 = 293.66, E4 = 329.63, F4 = 349.23, G4 = 392.00, A4 = 440.00, B4 = 493.88;
-    const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99, A5 = 880.00;
+    // Original "Gear Isle" theme in F major (written for this game)
+    const C4 = 261.63, D4 = 293.66, F4 = 349.23, G4 = 392.00, A4 = 440.00, Bb4 = 466.16;
+    const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99;
+    const Bb3 = 233.08;
 
     const pattern = [
-      // Bar 1: C5, C5, B4, C5, D5, G4
-      { lead: C5, bass: C4, len: 1 },
-      { lead: C5, bass: G4, len: 1 },
-      { lead: B4, bass: C4, len: 1 },
-      { lead: C5, bass: G4, len: 1 },
-      { lead: D5, bass: C4, len: 2 },
-      { lead: G4, bass: G4, len: 2 },
-      // Bar 2: E5, E5, D5, E5, F5, G5
-      { lead: E5, bass: E4, len: 1 },
-      { lead: E5, bass: B4, len: 1 },
-      { lead: D5, bass: E4, len: 1 },
-      { lead: E5, bass: B4, len: 1 },
+      // Bar 1
+      { lead: F4, bass: F4, len: 1 },
+      { lead: A4, bass: C4, len: 1 },
+      { lead: C5, bass: F4, len: 2 },
+      { lead: A4, bass: C4, len: 1 },
+      { lead: C5, bass: F4, len: 1 },
+      { lead: D5, bass: Bb3, len: 2 },
+      // Bar 2
+      { lead: C5, bass: F4, len: 1 },
+      { lead: Bb4, bass: D4, len: 1 },
+      { lead: A4, bass: F4, len: 1 },
+      { lead: G4, bass: C4, len: 1 },
+      { lead: A4, bass: F4, len: 2 },
+      { lead: 0, bass: C4, len: 2 },
+      // Bar 3
+      { lead: D5, bass: Bb3, len: 1 },
+      { lead: E5, bass: D4, len: 1 },
       { lead: F5, bass: F4, len: 2 },
-      { lead: G5, bass: G4, len: 2 },
-      // Bar 3: A5, G5, F5, E5, D5, C5
-      { lead: A5, bass: F4, len: 1.5 },
-      { lead: G5, bass: E4, len: 1 },
-      { lead: F5, bass: D4, len: 1 },
       { lead: E5, bass: C4, len: 1 },
-      { lead: D5, bass: G4, len: 1.5 },
-      { lead: C5, bass: C4, len: 2 },
-      // Bar 4: B4, C5, D5, G4
-      { lead: B4, bass: G4, len: 1 },
-      { lead: C5, bass: C4, len: 1 },
-      { lead: D5, bass: G4, len: 2 },
-      { lead: G4, bass: C4, len: 2 },
+      { lead: D5, bass: G4, len: 1 },
+      { lead: C5, bass: A4, len: 2 },
+      // Bar 4
+      { lead: G5, bass: C4, len: 1 },
+      { lead: F5, bass: G4, len: 1 },
+      { lead: E5, bass: C4, len: 1 },
+      { lead: G4, bass: G4, len: 1 },
+      { lead: F4, bass: F4, len: 4 },
     ];
 
     const step = pattern[this.currentStep % pattern.length];

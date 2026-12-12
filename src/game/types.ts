@@ -1,4 +1,4 @@
-export type PaletteKey = 'dmg' | 'pocket' | 'sgb' | 'light' | 'gbc';
+export type PaletteKey = 'pea' | 'mono' | 'pastel' | 'teal' | 'vivid';
 
 export interface PaletteColors {
   name: string;
@@ -31,12 +31,12 @@ export interface Player extends Entity {
   grounded: boolean;
   invincibleTimer: number;
   animTick: number;
-  mouthContent: 'enemy' | 'star' | null;
+  mouthContent: 'enemy' | 'scrap' | null;
   danceTimer: number;
   floatFlapTimer: number;
 }
 
-export type EnemyType = 'waddle_dee' | 'bronto_burt' | 'poppy_bros' | 'gordo' | 'whispy_woods';
+export type EnemyType = 'gear_beetle' | 'paper_bat' | 'plug_hopper' | 'spike_mine' | 'rust_mill';
 
 export interface Enemy extends Entity {
   id: string;
@@ -57,13 +57,13 @@ export interface Block {
   y: number;
   w: number;
   h: number;
-  type: 'star' | 'solid';
+  type: 'scrap' | 'solid';
   destructible: boolean;
 }
 
 export interface Projectile {
   id: string;
-  type: 'star' | 'puff' | 'apple' | 'whispy_puff' | 'tear';
+  type: 'scrap' | 'puff' | 'nut' | 'mill_gust' | 'tear';
   x: number;
   y: number;
   w: number;
@@ -89,7 +89,7 @@ export interface Particle {
 
 export interface Item {
   id: string;
-  type: 'maxim_tomato' | 'apple' | 'sparkle_star';
+  type: 'power_cell' | 'nut' | 'warp_gear';
   x: number;
   y: number;
   w: number;

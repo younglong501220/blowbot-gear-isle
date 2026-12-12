@@ -1,40 +1,40 @@
 import { PaletteColors, PaletteKey } from './types';
 
-// Game Boy Native Resolution
+// Handheld native resolution (160x144)
 export const GB_WIDTH = 160;
 export const GB_HEIGHT = 144;
 
 export const PALETTES: Record<PaletteKey, PaletteColors> = {
-  dmg: {
-    name: '1992 DMG-01 (Pea Soup)',
+  pea: {
+    name: '豌豆綠 (Pea Soup)',
     lightest: '#9bbc0f',
     light: '#8bac0f',
     dark: '#306230',
     darkest: '#0f380f',
   },
-  pocket: {
-    name: '1996 Pocket (Monochrome)',
+  mono: {
+    name: '黑白 (Monochrome)',
     lightest: '#e0f8d0',
     light: '#88c070',
     dark: '#346856',
     darkest: '#081820',
   },
-  sgb: {
-    name: 'Super Game Boy (Dream Pastel)',
+  pastel: {
+    name: '粉彩 (Pastel)',
     lightest: '#fff1e8',
     light: '#ff77a8',
     dark: '#7e2553',
     darkest: '#1d2b53',
   },
-  light: {
-    name: 'Game Boy Light (Teal Indiglo)',
+  teal: {
+    name: '夜光青 (Teal Glow)',
     lightest: '#5ce6c9',
     light: '#2ea094',
     dark: '#125656',
     darkest: '#062527',
   },
-  gbc: {
-    name: 'Game Boy Color (Vibrant Retro)',
+  vivid: {
+    name: '鮮豔 (Vibrant)',
     lightest: '#fcedbd',
     light: '#61c573',
     dark: '#df4d4d',

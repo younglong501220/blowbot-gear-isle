@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { audio } from './game/audio';
 import { GB_HEIGHT, GB_WIDTH, PALETTES } from './game/constants';
-import { KirbyEngine } from './game/engine';
+import { BotEngine } from './game/engine';
 import { GameScreenState, PaletteKey } from './game/types';
 import { RetroBezel } from './components/RetroBezel';
 import { SoundTestModal } from './components/SoundTestModal';
@@ -21,7 +21,7 @@ import { GuideModal } from './components/GuideModal';
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const engineRef = useRef<KirbyEngine | null>(null);
+  const engineRef = useRef<BotEngine | null>(null);
 
   const [gameState, setGameState] = useState<GameScreenState>('TITLE');
   const [hp, setHp] = useState(6);
@@ -31,7 +31,7 @@ export default function App() {
   const [bossActive, setBossActive] = useState(false);
   const [highScore, setHighScore] = useState(0);
 
-  const [paletteKey, setPaletteKey] = useState<PaletteKey>('dmg');
+  const [paletteKey, setPaletteKey] = useState<PaletteKey>('pea');
   const [viewMode, setViewMode] = useState<'handheld' | 'screen-only'>('handheld');
   const [showScanlines, setShowScanlines] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
@@ -39,11 +39,11 @@ export default function App() {
   const [isSoundTestOpen, setIsSoundTestOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
 
-  // Initialize Kirby engine
+  // Initialize game engine
   useEffect(() => {
     if (!canvasRef.current) return;
 
-    const engine = new KirbyEngine(canvasRef.current);
+    const engine = new BotEngine(canvasRef.current);
     engineRef.current = engine;
     engine.setPalette(paletteKey);
     engine.setScanlines(showScanlines);
@@ -119,10 +119,10 @@ export default function App() {
         {/* Zone 1: Single text element wordmark */}
         <div className="flex items-center gap-2">
           <span className="font-['Press_Start_2P',monospace] text-xs sm:text-sm font-bold tracking-wider text-emerald-400">
-            ★ DREAM LAND 1992
+            ⚙ BLOWBOT
           </span>
           <span className="hidden md:inline text-xs text-neutral-400 font-mono">
-            GB 初代復刻
+            齒輪島大冒險
           </span>
         </div>
 
@@ -133,7 +133,7 @@ export default function App() {
             className="hover:text-emerald-400 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5" />
-            初代玩法指南
+            玩法指南
           </button>
           <button
             onClick={() => setIsSoundTestOpen(true)}
@@ -226,12 +226,12 @@ export default function App() {
           </div>
         </div>
 
-        {/* Boss HP Callout when Whispy Woods enters */}
+        {/* Boss HP callout when the Rust Mill appears */}
         {bossActive && bossHp !== undefined && (
           <div className="w-full max-w-md mb-3 py-1.5 px-3 bg-red-950/40 border border-red-800/60 rounded-lg flex items-center justify-between text-xs font-mono animate-fade-in">
             <span className="text-red-300 font-bold flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-              BOSS: 風語之樹 WHISPY WOODS
+              BOSS: 鏽風車巨人 RUST MILL
             </span>
             <div className="flex items-center gap-1">
               {Array.from({ length: 6 }).map((_, i) => (
@@ -246,7 +246,7 @@ export default function App() {
           </div>
         )}
 
-        {/* 3. Game Boy Case / Screen */}
+        {/* 3. Handheld case / screen */}
         <RetroBezel
           engine={engineRef.current}
           mode={viewMode}
@@ -275,21 +275,21 @@ export default function App() {
               onMouseUp={() => engineRef.current?.setVirtualInput('a', false)}
               className="px-4 py-2 bg-neutral-800 active:bg-neutral-700 rounded-lg text-xs font-mono text-neutral-200 border border-neutral-700"
             >
-              [A] 跳躍 / 飛行
+              [A] 跳躍 / 螺旋槳
             </button>
             <button
               onClick={() => engineRef.current?.setVirtualInput('b', true)}
               onMouseUp={() => engineRef.current?.setVirtualInput('b', false)}
               className="px-4 py-2 bg-neutral-800 active:bg-neutral-700 rounded-lg text-xs font-mono text-neutral-200 border border-neutral-700"
             >
-              [B] 吸入 / 吐星
+              [B] 吸入 / 發射
             </button>
             <button
               onClick={() => engineRef.current?.setVirtualInput('down', true)}
               onMouseUp={() => engineRef.current?.setVirtualInput('down', false)}
               className="px-4 py-2 bg-neutral-800 active:bg-neutral-700 rounded-lg text-xs font-mono text-neutral-200 border border-neutral-700"
             >
-              [↓] 吞下肚子
+              [↓] 回收
             </button>
           </div>
         )}
@@ -302,7 +302,7 @@ export default function App() {
               onClick={() => setIsGuideOpen(true)}
               className="text-emerald-400 hover:underline text-[11px] cursor-pointer"
             >
-              查看詳細初代機制攻略 →
+              查看詳細玩法 →
             </button>
           </div>
 
@@ -317,25 +317,25 @@ export default function App() {
               <span className="px-1.5 py-0.5 bg-neutral-800 border border-neutral-700 text-neutral-200 rounded font-bold">
                 W / ↑ / 空白鍵
               </span>
-              <span>跳躍；空中再按即可<b>拍翅飛行</b></span>
+              <span>跳躍；空中再按即可<b>開啟螺旋槳飛行</b></span>
             </div>
             <div className="flex items-center gap-2">
               <span className="px-1.5 py-0.5 bg-neutral-800 border border-neutral-700 text-neutral-200 rounded font-bold">
                 長按 J / X
               </span>
-              <span><b>大口吸入</b>前方怪物或道具</span>
+              <span>用噴嘴<b>吸入</b>前方怪物或道具</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="px-1.5 py-0.5 bg-neutral-800 border border-neutral-700 text-neutral-200 rounded font-bold">
                 含物按 J / X
               </span>
-              <span>噴出<b>穿透星星彈</b>破壞障礙</span>
+              <span>射出<b>穿透廢鐵方塊</b>破壞障礙</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="px-1.5 py-0.5 bg-neutral-800 border border-neutral-700 text-neutral-200 rounded font-bold">
                 含物按 S / ↓
               </span>
-              <span>吞嚥下肚（獲得分數並回復生命）</span>
+              <span>回收成能源（獲得分數並回復生命）</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="px-1.5 py-0.5 bg-neutral-800 border border-neutral-700 text-neutral-200 rounded font-bold">
@@ -349,7 +349,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="border-t border-neutral-900 py-3 text-center text-neutral-500 font-mono text-[11px]">
-        <span>Kirby's Dream Land 1992 Tribute · Original game by HAL Laboratory & Masahiro Sakurai</span>
+        <span>BLOWBOT · 齒輪島大冒險 — 原創網頁遊戲 2026</span>
       </footer>
 
       {/* Modals */}

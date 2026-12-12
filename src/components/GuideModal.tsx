@@ -16,7 +16,7 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
           <div className="flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-amber-400" />
             <h2 className="font-['Press_Start_2P',monospace] text-xs text-amber-400 tracking-wider">
-              1992 GB 初代卡比指南
+              BLOWBOT 玩法指南
             </h2>
           </div>
           <button
@@ -29,8 +29,8 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
 
         {/* Core Mechanic Feature Note */}
         <div className="p-3.5 bg-amber-950/30 border border-amber-800/50 rounded-lg text-amber-200/90 text-xs mb-5 leading-relaxed">
-          <b>⭐ 歷史回顧：尚未具備複製能力的純粹初代！</b><br />
-          1992 年 Game Boy 上的首款《星之卡比》（櫻井政博監督），卡比還沒有吸入敵人獲得變身或複製能力的設定（複製能力直到 1993 年 FC《夢之泉物語》才加入）。初代的魅力在於將吸入的怪物化為穿透星星砲彈，以及無限拍翅飛行的自由度！
+          <b>⚙ 故事：齒輪島的鼓風小機</b><br />
+          齒輪島上的老風車「鏽風車巨人」故障失控，把島上的機械小生物都變得暴躁。清潔用的小機器人 BLOWBOT 帶著噴嘴與頭頂螺旋槳出發：把敵人吸進去、壓成廢鐵方塊射出去，找回能讓風車停下來的「傳送齒輪」！
         </div>
 
         {/* Moves Breakdown */}
@@ -38,50 +38,50 @@ export const GuideModal: React.FC<GuideModalProps> = ({ isOpen, onClose }) => {
           <div className="p-3 bg-neutral-800/50 rounded-lg border border-neutral-700/60">
             <div className="flex items-center gap-2 font-bold text-emerald-400 mb-1">
               <Wind className="w-4 h-4" />
-              1. 大口吸入 (Inhale)
+              1. 噴嘴吸入 (Inhale)
             </div>
             <p className="text-xs text-neutral-300 leading-normal">
-              長按 <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">X</span> 或 <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">J</span>（或實體 B 鍵）。卡比會張大嘴巴產生強烈風渦吸力，將面前的敵人或蘋果拉入嘴中。
+              長按 <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">X</span> 或 <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">J</span>（或實體 B 鍵）。小機的噴嘴會張開成漏斗產生強力吸力，把面前的敵人或螺帽吸進機身。
             </p>
           </div>
 
           <div className="p-3 bg-neutral-800/50 rounded-lg border border-neutral-700/60">
             <div className="flex items-center gap-2 font-bold text-amber-300 mb-1">
               <Sparkles className="w-4 h-4" />
-              2. 含著狀態 (Mouth Full) & 吐出星星彈 (Star Spit)
+              2. 滿載狀態 (Tank Full) & 發射廢鐵方塊 (Scrap Shot)
             </div>
             <p className="text-xs text-neutral-300 leading-normal">
-              含著物體時，卡比身體膨脹為大球，步伐較沉重且無法飛行。再次按下 <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">X</span> / <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">J</span> 即可噴出**高威力穿透星星彈**，能瞬間粉碎星星磚塊與多名敵人！
+              吸滿東西時，機身會撐大、儲存槽亮起，行動變慢且無法飛行。再次按下 <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">X</span> / <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">J</span> 即可射出<b>高威力穿透廢鐵方塊</b>，能一口氣擊碎木箱與多名敵人！
             </p>
           </div>
 
           <div className="p-3 bg-neutral-800/50 rounded-lg border border-neutral-700/60">
             <div className="flex items-center gap-2 font-bold text-pink-400 mb-1">
               <Heart className="w-4 h-4" />
-              3. 大啖吞下肚 (Swallow)
+              3. 回收成能源 (Recycle)
             </div>
             <p className="text-xs text-neutral-300 leading-normal">
-              嘴中含著物體時，按下方向鍵 <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">↓</span> 或 <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">S</span>，卡比會把敵人嚥下肚，獲得額外分數並少量回復 1 點 HP！
+              滿載時按下方向鍵 <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">↓</span> 或 <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">S</span>，小機會把吸入的東西回收成能源，獲得額外分數並回復 1 點 HP！
             </p>
           </div>
 
           <div className="p-3 bg-neutral-800/50 rounded-lg border border-neutral-700/60">
             <div className="flex items-center gap-2 font-bold text-sky-400 mb-1">
               <Wind className="w-4 h-4" />
-              4. 吸氣膨脹無限飛行 (Fly) & 空氣彈 (Air Puff)
+              4. 螺旋槳飛行 (Propeller) & 蒸氣彈 (Steam Puff)
             </div>
             <p className="text-xs text-neutral-300 leading-normal">
-              跳躍至半空中後，再次按下跳躍鍵（<span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">Space</span> / <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">W</span> / <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">↑</span> 或 A 鍵），卡比會吸飽空氣浮空，可無限次拍動翅膀飛行！在空中按下吐氣鍵會噴出**「空氣彈」**擊退小怪並結束飛行。
+              跳躍至半空中後，再次按下跳躍鍵（<span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">Space</span> / <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">W</span> / <span className="bg-neutral-700 px-1.5 py-0.5 rounded text-white font-bold">↑</span> 或 A 鍵），小機會展開頭頂螺旋槳浮空，可以一直飛！在空中按下吸入鍵會噴出<b>「蒸氣彈」</b>擊退小怪並結束飛行。
             </p>
           </div>
 
           <div className="p-3 bg-neutral-800/50 rounded-lg border border-neutral-700/60">
             <div className="flex items-center gap-2 font-bold text-red-400 mb-1">
               <ShieldAlert className="w-4 h-4" />
-              5. 第一關 Boss「風語之樹」Whispy Woods 攻略
+              5. Boss「鏽風車巨人」Rust Mill 攻略
             </div>
             <p className="text-xs text-neutral-300 leading-normal">
-              前進到終點森林時會遇見巨大的風語之樹。他會吹出呼嘯旋風，並搖晃樹冠掉落紅蘋果。<b>吸入掉在地上的紅蘋果</b>，再朝著樹幹噴射星星彈，命中 3~4 次即可擊破風語之樹，使其哭出大眼淚，奪回閃爍之星！
+              走到關卡盡頭會遇見失控的鏽風車巨人。它會從排氣口噴出強風，並震動塔身掉落螺帽。<b>吸入掉在地上的螺帽</b>，再朝塔身射出廢鐵方塊，命中 3~4 次就能讓風車停下來，取回傳送齒輪！
             </p>
           </div>
         </div>

@@ -1,6 +1,6 @@
 {
-  "name": "星之卡比 1992 GB 初代復刻 - Kirby's Dream Land",
-  "description": "致敬 1992 年 Game Boy 初代《星之卡比》經典網頁重製版，完整重現吸入、吐星、飛行與空氣彈經典機制，支援 8-bit 音樂與 GB 經典掌機外殼。",
+  "name": "鼓風小機 BLOWBOT：齒輪島大冒險",
+  "description": "原創 8-bit 掌機風平台動作遊戲：操作吸塵小機器人吸入敵人、射出廢鐵方塊、用螺旋槳飛行，挑戰失控的鏽風車巨人。",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

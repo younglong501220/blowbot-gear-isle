@@ -13,13 +13,13 @@ import {
   Projectile,
 } from './types';
 
-export class KirbyEngine {
+export class BotEngine {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
 
   state: GameScreenState = 'TITLE';
-  paletteKey: PaletteKey = 'dmg';
-  palette: PaletteColors = PALETTES.dmg;
+  paletteKey: PaletteKey = 'pea';
+  palette: PaletteColors = PALETTES.pea;
   showScanlines: boolean = false;
 
   level!: LevelData;
@@ -57,7 +57,7 @@ export class KirbyEngine {
 
     // Load highscore
     try {
-      const saved = localStorage.getItem('kirby_gb_high_score');
+      const saved = localStorage.getItem('blowbot_high_score');
       if (saved) this.highScore = parseInt(saved, 10) || 0;
     } catch {
       // Ignored
@@ -68,7 +68,7 @@ export class KirbyEngine {
 
   setPalette(key: PaletteKey) {
     this.paletteKey = key;
-    this.palette = PALETTES[key] || PALETTES.dmg;
+    this.palette = PALETTES[key] || PALETTES.pea;
   }
 
   setScanlines(enabled: boolean) {
@@ -130,7 +130,7 @@ export class KirbyEngine {
     if (score > this.highScore) {
       this.highScore = score;
       try {
-        localStorage.setItem('kirby_gb_high_score', score.toString());
+        localStorage.setItem('blowbot_high_score', score.toString());
       } catch {
         // Ignored
       }
@@ -141,7 +141,7 @@ export class KirbyEngine {
 
   private notifyState() {
     if (this.onStateChange) {
-      const boss = this.level?.enemies?.find((e) => e.type === 'whispy_woods');
+      const boss = this.level?.enemies?.find((e) => e.type === 'rust_mill');
       this.onStateChange({
         hp: this.player?.hp ?? 6,
         score: this.player?.score ?? 0,
@@ -282,7 +282,7 @@ export class KirbyEngine {
         p.state = 'normal';
         audio.stopInhaleLoop();
       } else {
-        // Suction hitbox in front of Kirby
+        // Suction hitbox in front of the nozzle
         const suctionBox = {
           x: p.facing === 1 ? p.x + p.w : p.x - PHYSICS.INHALE_RANGE_X,
           y: p.y - 4,
@@ -308,7 +308,7 @@ export class KirbyEngine {
           if (!e.canInhale) continue;
 
           if (this.checkAABB(suctionBox, e)) {
-            // Drag toward Kirby's mouth
+            // Drag toward the nozzle
             e.x += (p.x - e.x) * 0.28;
             e.y += (p.y - e.y) * 0.28;
 
@@ -322,16 +322,16 @@ export class KirbyEngine {
           }
         }
 
-        // Pull and swallow projectile apples dropped by Whispy Woods or Poppy
+        // Pull in falling nuts dropped by the Rust Mill or Plug Hoppers
         for (let i = this.projectiles.length - 1; i >= 0; i--) {
           const proj = this.projectiles[i];
-          if (proj.type === 'apple' && this.checkAABB(suctionBox, proj)) {
+          if (proj.type === 'nut' && this.checkAABB(suctionBox, proj)) {
             proj.x += (p.x - proj.x) * 0.35;
             proj.y += (p.y - proj.y) * 0.35;
             if (Math.abs(proj.x - p.x) < 10) {
               this.projectiles.splice(i, 1);
               p.state = 'full';
-              p.mouthContent = 'star';
+              p.mouthContent = 'scrap';
               audio.playSwallow();
               break;
             }
@@ -354,8 +354,8 @@ export class KirbyEngine {
         p.mouthContent = null;
         audio.playSpitStar();
         this.projectiles.push({
-          id: `star_${Date.now()}_${Math.random()}`,
-          type: 'star',
+          id: `scrap_${Date.now()}_${Math.random()}`,
+          type: 'scrap',
           x: p.facing === 1 ? p.x + p.w + 2 : p.x - 12,
           y: p.y + 1,
           w: 10,
@@ -512,18 +512,18 @@ export class KirbyEngine {
       for (let eIdx = this.level.enemies.length - 1; eIdx >= 0; eIdx--) {
         const enemy = this.level.enemies[eIdx];
         if (proj.fromPlayer && this.checkAABB(proj, enemy)) {
-          if (enemy.type === 'gordo') {
-            // Gordo reflects or destroys projectile
+          if (enemy.type === 'spike_mine') {
+            // Spike Mine reflects or destroys projectile
             proj.life = 0;
             audio.playHit();
             break;
           }
 
-          enemy.hp -= proj.type === 'star' ? 2 : 1;
+          enemy.hp -= proj.type === 'scrap' ? 2 : 1;
           audio.playHit();
 
           if (enemy.hp <= 0) {
-            if (enemy.type === 'whispy_woods') {
+            if (enemy.type === 'rust_mill') {
               this.defeatBoss(enemy);
             } else {
               this.level.enemies.splice(eIdx, 1);
@@ -532,14 +532,14 @@ export class KirbyEngine {
           }
 
           // Stars pierce regular enemies; puffs vanish on hit
-          if (proj.type === 'puff' || enemy.type === 'whispy_woods') {
+          if (proj.type === 'puff' || enemy.type === 'rust_mill') {
             proj.life = 0;
           }
           break;
         }
       }
 
-      // Enemy Projectiles vs Kirby (e.g. Whispy Puffs, dropped Apples)
+      // Enemy projectiles vs player (gusts, dropped nuts)
       if (!proj.fromPlayer && p.invincibleTimer === 0 && this.checkAABB(proj, p)) {
         this.hurtPlayer();
         proj.life = 0;
@@ -554,7 +554,7 @@ export class KirbyEngine {
     for (let i = this.level.enemies.length - 1; i >= 0; i--) {
       const enemy = this.level.enemies[i];
 
-      if (enemy.type === 'waddle_dee') {
+      if (enemy.type === 'gear_beetle') {
         enemy.x += enemy.vx;
         enemy.vy = Math.min(enemy.vy + 0.2, 3);
         enemy.y += enemy.vy;
@@ -569,19 +569,19 @@ export class KirbyEngine {
           enemy.vx *= -1;
           enemy.facing = enemy.vx > 0 ? 1 : -1;
         }
-      } else if (enemy.type === 'bronto_burt') {
+      } else if (enemy.type === 'paper_bat') {
         enemy.t = (enemy.t || 0) + 0.06;
         enemy.x += enemy.vx;
         enemy.y = (enemy.baseY || 40) + Math.sin(enemy.t) * 16;
         if (enemy.x < 20 || enemy.x > this.level.width - 30) enemy.vx *= -1;
-      } else if (enemy.type === 'poppy_bros') {
+      } else if (enemy.type === 'plug_hopper') {
         enemy.actionTimer = (enemy.actionTimer || 60) - 1;
         if (enemy.actionTimer <= 0) {
           enemy.actionTimer = 90;
-          // Toss an apple towards player
+          // Toss a nut towards player
           this.projectiles.push({
-            id: `apple_${Date.now()}_${Math.random()}`,
-            type: 'apple',
+            id: `nut_${Date.now()}_${Math.random()}`,
+            type: 'nut',
             x: enemy.x - 4,
             y: enemy.y - 2,
             w: 8,
@@ -592,14 +592,14 @@ export class KirbyEngine {
             fromPlayer: false,
           });
         }
-      } else if (enemy.type === 'gordo') {
+      } else if (enemy.type === 'spike_mine') {
         enemy.t = (enemy.t || 0) + 0.05;
         enemy.y = (enemy.baseY || 60) + Math.sin(enemy.t) * 28;
-      } else if (enemy.type === 'whispy_woods') {
-        this.updateWhispyWoods(enemy);
+      } else if (enemy.type === 'rust_mill') {
+        this.updateRustMill(enemy);
       }
 
-      // Enemy Collision with Kirby
+      // Enemy collision with player
       if (p.invincibleTimer === 0 && this.checkAABB(p, enemy)) {
         this.hurtPlayer();
       }
@@ -609,15 +609,15 @@ export class KirbyEngine {
     for (const item of this.level.items) {
       if (!item.collected && this.checkAABB(p, item)) {
         item.collected = true;
-        if (item.type === 'maxim_tomato') {
+        if (item.type === 'power_cell') {
           p.hp = p.maxHp;
           p.score += 1000;
           audio.playItem();
-        } else if (item.type === 'apple') {
+        } else if (item.type === 'nut') {
           p.hp = Math.min(p.maxHp, p.hp + 2);
           p.score += 300;
           audio.playItem();
-        } else if (item.type === 'sparkle_star') {
+        } else if (item.type === 'warp_gear') {
           this.triggerVictory();
         }
       }
@@ -635,23 +635,23 @@ export class KirbyEngine {
     this.notifyState();
   }
 
-  // --- Boss: Whispy Woods AI ---
-  private updateWhispyWoods(boss: Enemy) {
+  // --- Boss: Rust Mill AI ---
+  private updateRustMill(boss: Enemy) {
     if (!this.bossActive || this.bossDefeated) return;
 
     boss.actionTimer = (boss.actionTimer || 80) - 1;
 
-    // Routine attack cycle: Puff air, or shake canopy to drop apples!
+    // Routine attack cycle: blast exhaust, or rattle the tower to drop nuts!
     if (boss.actionTimer <= 0) {
       boss.actionTimer = 85 + Math.floor(Math.random() * 30);
-      const attackType = Math.random() < 0.5 ? 'puff' : 'apples';
+      const attackType = Math.random() < 0.5 ? 'puff' : 'nuts';
 
       if (attackType === 'puff') {
         // Blow air puffs across arena
-        audio.playWhispyGust();
+        audio.playMillGust();
         this.projectiles.push({
-          id: `whispy_puff_${Date.now()}`,
-          type: 'whispy_puff',
+          id: `mill_gust_${Date.now()}`,
+          type: 'mill_gust',
           x: boss.x - 8,
           y: boss.y + 40,
           w: 12,
@@ -662,12 +662,12 @@ export class KirbyEngine {
           fromPlayer: false,
         });
       } else {
-        // Shake canopy: drop 2 apples from above
+        // Rattle the tower: drop 2 nuts from above
         for (let i = 0; i < 2; i++) {
           const dropX = boss.x - 20 - i * 36 - Math.random() * 20;
           this.projectiles.push({
-            id: `whispy_apple_${Date.now()}_${i}`,
-            type: 'apple',
+            id: `mill_nut_${Date.now()}_${i}`,
+            type: 'nut',
             x: dropX,
             y: boss.y + 10,
             w: 8,
@@ -687,7 +687,7 @@ export class KirbyEngine {
     this.player.score += 5000;
     audio.playStageClear();
 
-    // Drop comic tear particles from Whispy's eyes
+    // Puff of steam as the mill's engine stalls
     for (let i = 0; i < 20; i++) {
       this.particles.push({
         x: boss.x + 8,
@@ -700,10 +700,10 @@ export class KirbyEngine {
       });
     }
 
-    // Spawn the giant Sparkling Star at the center of the arena
+    // Spawn the Warp Gear at the center of the arena
     this.level.items.push({
-      id: 'warp_star',
-      type: 'sparkle_star',
+      id: 'warp_gear',
+      type: 'warp_gear',
       x: boss.x - 55,
       y: 92,
       w: 16,
@@ -817,18 +817,18 @@ export class KirbyEngine {
     // 4. Projectiles
     this.renderProjectiles();
 
-    // 5. Enemies & Whispy Woods
+    // 5. Enemies & Rust Mill
     this.renderEnemies();
 
-    // 6. Kirby
-    this.renderKirby();
+    // 6. Blowbot
+    this.renderBot();
 
     // 7. Particles
     this.renderParticles();
 
     ctx.restore();
 
-    // 8. Game Boy HUD Bar (Bottom 16px)
+    // 8. HUD bar (bottom 16px)
     this.renderHUD();
 
     // 9. Overlay Screens (Victory / Game Over / Pause)
@@ -907,27 +907,20 @@ export class KirbyEngine {
       ctx.fillStyle = pal.dark;
     }
 
-    // Star Blocks
+    // Crates (breakable)
     for (const b of this.level.blocks) {
       ctx.fillStyle = pal.light;
       ctx.fillRect(b.x, b.y, b.w, b.h);
       ctx.strokeStyle = pal.darkest;
       ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
-
-      // 1992 Star Block Motif: Center 5-pointed star
-      ctx.fillStyle = pal.darkest;
-      // Cross
-      ctx.fillRect(b.x + 6, b.y + 3, 4, 10);
-      ctx.fillRect(b.x + 3, b.y + 6, 10, 4);
-      // Corner pixels
-      ctx.fillRect(b.x + 4, b.y + 4, 1, 1);
-      ctx.fillRect(b.x + 11, b.y + 4, 1, 1);
-      ctx.fillRect(b.x + 4, b.y + 11, 1, 1);
-      ctx.fillRect(b.x + 11, b.y + 11, 1, 1);
-
-      // Inner highlight
-      ctx.fillStyle = pal.lightest;
-      ctx.fillRect(b.x + 7, b.y + 7, 2, 2);
+      // Inner frame and X brace
+      ctx.strokeRect(b.x + 2.5, b.y + 2.5, b.w - 5, b.h - 5);
+      ctx.beginPath();
+      ctx.moveTo(b.x + 3, b.y + 3);
+      ctx.lineTo(b.x + b.w - 3, b.y + b.h - 3);
+      ctx.moveTo(b.x + b.w - 3, b.y + 3);
+      ctx.lineTo(b.x + 3, b.y + b.h - 3);
+      ctx.stroke();
     }
   }
 
@@ -938,50 +931,66 @@ export class KirbyEngine {
     for (const item of this.level.items) {
       if (item.collected) continue;
 
-      if (item.type === 'maxim_tomato') {
-        // Iconic Maxim Tomato: Round red/dark tomato with 'M' letter
+      if (item.type === 'power_cell') {
+        // Power Cell: battery with a lightning bolt (full heal)
         ctx.fillStyle = pal.dark;
-        ctx.beginPath();
-        ctx.arc(item.x + 6, item.y + 6, 6, 0, Math.PI * 2);
-        ctx.fill();
         ctx.strokeStyle = pal.darkest;
-        ctx.stroke();
-
-        // Green leaves at top
-        ctx.fillStyle = pal.light;
-        ctx.fillRect(item.x + 5, item.y - 1, 2, 2);
-        ctx.fillRect(item.x + 3, item.y, 6, 1);
-
-        // 'M' imprint in center
-        ctx.fillStyle = pal.lightest;
-        ctx.font = '7px monospace';
-        ctx.fillText('M', item.x + 3.5, item.y + 9);
-      } else if (item.type === 'apple') {
-        ctx.fillStyle = pal.dark;
-        ctx.beginPath();
-        ctx.arc(item.x + 5, item.y + 5, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-        // Stem
+        ctx.lineWidth = 1;
+        ctx.fillRect(item.x + 2, item.y + 1, 8, 11);
+        ctx.strokeRect(item.x + 2.5, item.y + 1.5, 7, 10);
         ctx.fillStyle = pal.darkest;
-        ctx.fillRect(item.x + 4, item.y - 2, 1, 2);
+        ctx.fillRect(item.x + 4, item.y - 1, 4, 2);
         ctx.fillStyle = pal.lightest;
-        ctx.fillRect(item.x + 3, item.y + 3, 2, 2);
-      } else if (item.type === 'sparkle_star') {
-        // Victory Warp Star: Sparkling 5-point star
+        ctx.fillRect(item.x + 6, item.y + 3, 2, 3);
+        ctx.fillRect(item.x + 4, item.y + 6, 4, 1);
+        ctx.fillRect(item.x + 4, item.y + 7, 2, 3);
+      } else if (item.type === 'nut') {
+        this.drawHexNut(item.x + 5, item.y + 5, 4.5);
+      } else if (item.type === 'warp_gear') {
+        // Warp Gear: floating cog that ends the stage
         const floatY = item.y + Math.sin(this.player.animTick * 0.1) * 3;
+        const gx = item.x + 8;
+        const gy = floatY + 8;
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.rotate(this.player.animTick * 0.05);
         ctx.fillStyle = pal.darkest;
+        for (let i = 0; i < 8; i++) {
+          ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-1.5, -8, 3, 3);
+        }
         ctx.beginPath();
-        ctx.arc(item.x + 8, floatY + 8, 8, 0, Math.PI * 2);
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.fillStyle = pal.lightest;
-        ctx.fillRect(item.x + 6, floatY + 2, 4, 12);
-        ctx.fillRect(item.x + 2, floatY + 6, 12, 4);
-
-        ctx.fillStyle = pal.light;
-        ctx.fillRect(item.x + 7, floatY + 7, 2, 2);
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
     }
+  }
+
+  private drawHexNut(cx: number, cy: number, r: number) {
+    const ctx = this.ctx;
+    const pal = this.palette;
+    ctx.fillStyle = pal.dark;
+    ctx.strokeStyle = pal.darkest;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = pal.lightest;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.4, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   private renderProjectiles() {
@@ -989,17 +998,19 @@ export class KirbyEngine {
     const pal = this.palette;
 
     for (const p of this.projectiles) {
-      if (p.type === 'star') {
-        // Rotating Star Projectile
+      if (p.type === 'scrap') {
+        // Spinning compressed scrap cube
         ctx.save();
         ctx.translate(p.x + 5, p.y + 5);
         if (p.rotation) ctx.rotate(p.rotation);
 
         ctx.fillStyle = pal.darkest;
-        ctx.fillRect(-5, -2, 10, 4);
-        ctx.fillRect(-2, -5, 4, 10);
+        ctx.fillRect(-4, -4, 8, 8);
+        ctx.fillStyle = pal.light;
+        ctx.fillRect(-3, -3, 3, 2);
+        ctx.fillRect(1, 0, 2, 3);
         ctx.fillStyle = pal.lightest;
-        ctx.fillRect(-2, -2, 4, 4);
+        ctx.fillRect(-1, -1, 2, 2);
         ctx.restore();
       } else if (p.type === 'puff') {
         // Air Puff
@@ -1010,16 +1021,11 @@ export class KirbyEngine {
         ctx.arc(p.x + 4, p.y + 4, 3.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-      } else if (p.type === 'apple') {
-        // Dropped Apple
-        ctx.fillStyle = pal.dark;
-        ctx.beginPath();
-        ctx.arc(p.x + 4, p.y + 4, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = pal.darkest;
-        ctx.fillRect(p.x + 3, p.y - 1, 1, 2);
-      } else if (p.type === 'whispy_puff') {
-        // Whispy Woods Wind Gust (Large spinning puff)
+      } else if (p.type === 'nut') {
+        // Falling hex nut
+        this.drawHexNut(p.x + 4, p.y + 4, 4);
+      } else if (p.type === 'mill_gust') {
+        // Exhaust gust from the Rust Mill
         ctx.fillStyle = pal.light;
         ctx.strokeStyle = pal.darkest;
         ctx.lineWidth = 1;
@@ -1038,161 +1044,184 @@ export class KirbyEngine {
     const pal = this.palette;
 
     for (const e of this.level.enemies) {
-      if (e.type === 'waddle_dee') {
-        // Waddle Dee
+      if (e.type === 'gear_beetle') {
+        // Gear Beetle: domed shell with a gear-tooth rim and one front eye
         const cx = e.x + e.w / 2;
-        const cy = e.y + e.h / 2;
-
+        const cy = e.y + e.h / 2 + 1;
         ctx.fillStyle = pal.dark;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-        ctx.fill();
         ctx.strokeStyle = pal.darkest;
-        ctx.stroke();
-
-        // Face / Eyes
-        ctx.fillStyle = pal.lightest;
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.ellipse(cx + e.facing * 1.5, cy, 3, 4, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy, 7, 5, 0, Math.PI, 0);
+        ctx.lineTo(cx + 7, cy + 2);
+        ctx.lineTo(cx - 7, cy + 2);
+        ctx.closePath();
         ctx.fill();
-
+        ctx.stroke();
+        // Gear teeth on the dome
         ctx.fillStyle = pal.darkest;
-        ctx.fillRect(cx + e.facing * 2 - 0.5, cy - 2, 1.5, 3);
-
-        // Waddling feet
-        const step = Math.sin(this.player.animTick * 0.3) * 1.5;
+        for (let i = -1; i <= 1; i++) ctx.fillRect(cx + i * 4 - 1, cy - 7, 2, 2);
+        // Shell seam
+        ctx.fillRect(cx - 0.5, cy - 4, 1, 6);
+        // Front eye
+        ctx.fillStyle = pal.lightest;
+        ctx.fillRect(cx + e.facing * 5 - 1, cy - 2, 2, 2);
+        // Scuttling legs
+        const step = Math.sin(this.player.animTick * 0.3) > 0 ? 1 : 0;
         ctx.fillStyle = pal.darkest;
-        ctx.fillRect(e.x + 1, e.y + e.h - 2 + (step > 0 ? 1 : 0), 4, 2);
-        ctx.fillRect(e.x + e.w - 5, e.y + e.h - 2 + (step <= 0 ? 1 : 0), 4, 2);
-      } else if (e.type === 'bronto_burt') {
-        // Flying Bronto Burt
+        ctx.fillRect(e.x + 2 + step, e.y + e.h - 2, 2, 2);
+        ctx.fillRect(e.x + e.w / 2 - 1, e.y + e.h - 2 + step, 2, 2);
+        ctx.fillRect(e.x + e.w - 4 - step, e.y + e.h - 2, 2, 2);
+      } else if (e.type === 'paper_bat') {
+        // Paper Bat: folded-paper diamond body with triangle wings
         const cx = e.x + 6;
         const cy = e.y + 6;
+        const up = Math.sin(this.player.animTick * 0.4) > 0;
+        ctx.fillStyle = pal.lightest;
+        ctx.strokeStyle = pal.darkest;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - 6, cy + (up ? -5 : 3));
+        ctx.lineTo(cx - 1, cy);
+        ctx.lineTo(cx - 2, cy + 3);
+        ctx.closePath();
+        ctx.moveTo(cx + 6, cy + (up ? -5 : 3));
+        ctx.lineTo(cx + 1, cy);
+        ctx.lineTo(cx + 2, cy + 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
         ctx.fillStyle = pal.dark;
         ctx.beginPath();
-        ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+        ctx.moveTo(cx, cy - 4);
+        ctx.lineTo(cx + 3, cy);
+        ctx.lineTo(cx, cy + 4);
+        ctx.lineTo(cx - 3, cy);
+        ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = pal.darkest;
         ctx.stroke();
-
-        // Beak
         ctx.fillStyle = pal.lightest;
-        ctx.fillRect(cx + (e.vx > 0 ? 3 : -5), cy - 1, 3, 2);
-
-        // Flapping wings
-        const wingOffset = Math.sin(this.player.animTick * 0.4) > 0 ? -4 : 2;
-        ctx.fillStyle = pal.darkest;
-        ctx.fillRect(cx - 3, cy + wingOffset, 3, 2);
-        ctx.fillRect(cx + 1, cy + wingOffset, 3, 2);
-      } else if (e.type === 'poppy_bros') {
-        // Poppy Bros Jr
-        ctx.fillStyle = pal.light;
-        ctx.fillRect(e.x + 2, e.y + 4, 8, 8);
-        // Stocking hat
-        ctx.fillStyle = pal.darkest;
-        ctx.fillRect(e.x + 3, e.y, 6, 4);
-        ctx.fillRect(e.x + 1, e.y + 1, 2, 2);
-        // Feet
+        ctx.fillRect(cx + (e.vx > 0 ? 0 : -1), cy - 1, 1, 1);
+      } else if (e.type === 'plug_hopper') {
+        // Plug Hopper: a hopping spark-plug creature
+        ctx.fillStyle = pal.lightest;
+        ctx.strokeStyle = pal.darkest;
+        ctx.lineWidth = 1;
+        ctx.fillRect(e.x + 3, e.y + 5, 6, 7);
+        ctx.strokeRect(e.x + 3.5, e.y + 5.5, 5, 6);
+        // Metal hex collar + electrode
         ctx.fillStyle = pal.dark;
-        ctx.fillRect(e.x + 1, e.y + 12, 4, 2);
-        ctx.fillRect(e.x + 7, e.y + 12, 4, 2);
-      } else if (e.type === 'gordo') {
-        // Gordo (Spike ball)
+        ctx.fillRect(e.x + 2, e.y + 3, 8, 2);
+        ctx.fillStyle = pal.darkest;
+        ctx.fillRect(e.x + 5, e.y, 2, 3);
+        ctx.fillRect(e.x + 5, e.y, 4, 1);
+        // Eyes
+        ctx.fillRect(e.x + 4, e.y + 7, 1, 2);
+        ctx.fillRect(e.x + 7, e.y + 7, 1, 2);
+        // Spring feet
+        ctx.fillStyle = pal.dark;
+        ctx.fillRect(e.x + 3, e.y + 12, 2, 2);
+        ctx.fillRect(e.x + 7, e.y + 12, 2, 2);
+      } else if (e.type === 'spike_mine') {
+        // Spike Mine: armored sphere, 8 studs, blinking lamp (no face)
         const cx = e.x + 7;
         const cy = e.y + 7;
         ctx.fillStyle = pal.darkest;
         ctx.beginPath();
         ctx.arc(cx, cy, 5, 0, Math.PI * 2);
         ctx.fill();
-
-        // 4 Spikes
-        ctx.fillRect(cx - 7, cy - 1, 14, 2);
-        ctx.fillRect(cx - 1, cy - 7, 2, 14);
-
-        // Big Glaring Eyes
-        ctx.fillStyle = pal.lightest;
-        ctx.fillRect(cx - 3, cy - 2, 2, 3);
-        ctx.fillRect(cx + 1, cy - 2, 2, 3);
-        ctx.fillStyle = pal.darkest;
-        ctx.fillRect(cx - 2, cy - 1, 1, 2);
-        ctx.fillRect(cx + 2, cy - 1, 1, 2);
-      } else if (e.type === 'whispy_woods') {
-        this.renderWhispyWoods(e);
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          ctx.fillRect(Math.round(cx + Math.cos(a) * 6) - 1, Math.round(cy + Math.sin(a) * 6) - 1, 2, 2);
+        }
+        ctx.fillStyle = pal.dark;
+        ctx.fillRect(cx - 4, cy - 0.5, 8, 1);
+        if (Math.floor(this.player.animTick / 15) % 2 === 0) {
+          ctx.fillStyle = pal.lightest;
+          ctx.fillRect(cx - 1, cy - 3, 2, 2);
+        }
+      } else if (e.type === 'rust_mill') {
+        this.renderRustMill(e);
       }
     }
   }
 
-  private renderWhispyWoods(boss: Enemy) {
+  private renderRustMill(boss: Enemy) {
     const ctx = this.ctx;
     const pal = this.palette;
-
-    // Foliage Canopy (Huge fluffy tree canopy)
-    ctx.fillStyle = pal.dark;
     ctx.strokeStyle = pal.darkest;
     ctx.lineWidth = 1;
 
+    // Tapered tower body
+    ctx.fillStyle = pal.light;
     ctx.beginPath();
-    ctx.arc(boss.x + 20, boss.y + 15, 24, 0, Math.PI * 2);
-    ctx.arc(boss.x - 2, boss.y + 22, 16, 0, Math.PI * 2);
-    ctx.arc(boss.x + 38, boss.y + 22, 18, 0, Math.PI * 2);
+    ctx.moveTo(boss.x + 8, boss.y + 26);
+    ctx.lineTo(boss.x + 36, boss.y + 26);
+    ctx.lineTo(boss.x + 42, boss.y + 96);
+    ctx.lineTo(boss.x + 2, boss.y + 96);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Trunk
-    ctx.fillStyle = pal.light;
-    ctx.fillRect(boss.x + 4, boss.y + 30, 36, 66);
-    ctx.strokeRect(boss.x + 4.5, boss.y + 30.5, 35, 65);
-
-    // Bark texture lines
+    // Rivet rows / plating seams
     ctx.fillStyle = pal.dark;
-    ctx.fillRect(boss.x + 8, boss.y + 40, 2, 10);
-    ctx.fillRect(boss.x + 18, boss.y + 60, 2, 16);
-    ctx.fillRect(boss.x + 30, boss.y + 48, 2, 12);
+    for (let ry = 36; ry < 92; ry += 14) {
+      ctx.fillRect(boss.x + 6, boss.y + ry, 32, 1);
+      ctx.fillRect(boss.x + 10, boss.y + ry + 3, 1, 1);
+      ctx.fillRect(boss.x + 33, boss.y + ry + 3, 1, 1);
+    }
 
-    // Whispy Face (Nose & Eyes)
-    // Long nose
+    // Cap + hub
+    ctx.fillStyle = pal.dark;
+    ctx.fillRect(boss.x + 6, boss.y + 18, 32, 9);
+    ctx.strokeRect(boss.x + 6.5, boss.y + 18.5, 31, 8);
+
+    // Rotating four-blade sail (spins fast while blowing, stops when beaten)
+    const blowing = !!(boss.actionTimer && boss.actionTimer < 20) && !this.bossDefeated;
+    const angle = this.bossDefeated ? 0.3 : this.player.animTick * (blowing ? 0.35 : 0.08);
+    const hx = boss.x + 22;
+    const hy = boss.y + 14;
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(angle);
+    ctx.fillStyle = pal.lightest;
+    for (let i = 0; i < 4; i++) {
+      ctx.rotate(Math.PI / 2);
+      ctx.fillRect(2, -2.5, 18, 5);
+      ctx.strokeRect(2.5, -2, 17, 4);
+    }
+    ctx.restore();
     ctx.fillStyle = pal.darkest;
-    ctx.fillRect(boss.x - 4, boss.y + 52, 12, 5);
+    ctx.beginPath();
+    ctx.arc(hx, hy, 3, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Eyes
+    // Porthole eye
+    ctx.fillStyle = pal.darkest;
+    ctx.beginPath();
+    ctx.arc(boss.x + 16, boss.y + 44, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = this.bossDefeated ? pal.dark : pal.lightest;
     if (this.bossDefeated) {
-      // Crying face
-      ctx.fillStyle = pal.darkest;
-      ctx.fillRect(boss.x + 6, boss.y + 44, 4, 2);
-      ctx.fillRect(boss.x + 18, boss.y + 44, 4, 2);
-
-      // Tears streaming down!
-      ctx.fillStyle = pal.lightest;
-      ctx.fillRect(boss.x + 7, boss.y + 48, 2, 8);
-      ctx.fillRect(boss.x + 19, boss.y + 48, 2, 8);
+      ctx.fillRect(boss.x + 12, boss.y + 43, 8, 2);
     } else {
-      // Normal hollow eyes
-      ctx.fillStyle = pal.darkest;
-      ctx.fillRect(boss.x + 6, boss.y + 42, 4, 6);
-      ctx.fillRect(boss.x + 18, boss.y + 42, 4, 6);
-      ctx.fillStyle = pal.lightest;
-      ctx.fillRect(boss.x + 7, boss.y + 44, 2, 2);
-      ctx.fillRect(boss.x + 19, boss.y + 44, 2, 2);
+      ctx.fillRect(boss.x + 13, boss.y + 42, 3, 3);
     }
 
-    // Mouth
+    // Exhaust vent (opens while blowing)
     ctx.fillStyle = pal.darkest;
-    if (boss.actionTimer && boss.actionTimer < 20 && !this.bossDefeated) {
-      // Inhaling / blowing mouth open!
-      ctx.beginPath();
-      ctx.arc(boss.x + 2, boss.y + 68, 6, 0, Math.PI * 2);
-      ctx.fill();
+    if (blowing) {
+      ctx.fillRect(boss.x - 2, boss.y + 62, 12, 10);
     } else {
-      ctx.fillRect(boss.x + 4, boss.y + 68, 6, 3);
+      for (let i = 0; i < 3; i++) ctx.fillRect(boss.x + 2, boss.y + 63 + i * 3, 8, 1);
     }
 
-    // Roots
-    ctx.fillStyle = pal.darkest;
-    ctx.fillRect(boss.x, boss.y + 92, 12, 4);
+    // Base footings
+    ctx.fillRect(boss.x - 2, boss.y + 92, 14, 4);
     ctx.fillRect(boss.x + 32, boss.y + 92, 14, 4);
   }
 
-  private renderKirby() {
+  private renderBot() {
     const ctx = this.ctx;
     const pal = this.palette;
     const p = this.player;
@@ -1204,82 +1233,73 @@ export class KirbyEngine {
     const cx = p.x + p.w / 2;
     const cy = p.y + p.h / 2;
     ctx.translate(cx, cy);
+    const f = p.facing;
 
-    let radius = 6;
-    if (p.state === 'full') radius = 8.5;
-    if (p.state === 'flying') radius = 8.0;
+    let hw = 6, hh = 5;           // half width / height of the chassis box
+    if (p.state === 'full') { hw = 8; hh = 7; }
+    if (p.state === 'flying') { hw = 7; hh = 6; }
+    const bob = p.state === 'dancing' ? Math.round(Math.sin(p.danceTimer * 0.3) * 1.5) : 0;
 
-    // Body
-    ctx.fillStyle = pal.lightest;
-    ctx.strokeStyle = pal.darkest;
-    ctx.lineWidth = 1.2;
-
-    ctx.beginPath();
-    ctx.arc(0, 0, radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Cheeks blushing dots
-    ctx.fillStyle = pal.light;
-    ctx.fillRect(p.facing * 4 - 1, 1, 2, 1);
-    ctx.fillRect(-p.facing * 3 - 1, 1, 2, 1);
-
-    // Eyes
-    ctx.fillStyle = pal.darkest;
-    const eyeX = p.facing === 1 ? 1 : -3;
-    ctx.fillRect(eyeX, -3, 2, 4);
-    ctx.fillStyle = pal.lightest;
-    ctx.fillRect(eyeX, -3, 2, 1);
-
-    // Mouth / Expression
-    ctx.fillStyle = pal.darkest;
-    if (p.state === 'inhaling') {
-      // Big gaping black hole
-      ctx.beginPath();
-      ctx.arc(p.facing * 4, 0, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (p.state === 'full' || p.state === 'flying') {
-      // Puffed sealed cheeks
-      ctx.fillRect(p.facing * 3, 0, 2, 1.5);
-    } else if (p.state === 'dancing') {
-      // Joyous open mouth :D
-      ctx.beginPath();
-      ctx.arc(0, 1, 2, 0, Math.PI);
-      ctx.fill();
-    } else {
-      // Cute smile
-      ctx.fillRect(eyeX + 1, 1, 2, 1);
-    }
-
-    // Feet (Iconic red/dark Kirby oval feet)
-    ctx.fillStyle = pal.dark;
     ctx.strokeStyle = pal.darkest;
     ctx.lineWidth = 1;
 
-    if (p.state === 'dancing') {
-      // Victory dance foot twirl
-      const spinAngle = (p.danceTimer * 0.15) % (Math.PI * 2);
+    // Treads
+    ctx.fillStyle = pal.darkest;
+    ctx.fillRect(-hw + 1, hh - 1 + bob, hw * 2 - 2, 3);
+    ctx.fillStyle = pal.dark;
+    const roll = Math.floor(p.animTick / 3) % 2;
+    for (let tx = -hw + 2 + roll; tx < hw - 1; tx += 3) ctx.fillRect(tx, hh + bob, 1, 1);
+
+    // Chassis box
+    ctx.fillStyle = pal.lightest;
+    ctx.beginPath();
+    ctx.roundRect(-hw, -hh + bob, hw * 2, hh * 2, 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Tank gauge when full
+    if (p.state === 'full') {
+      ctx.fillStyle = pal.dark;
+      ctx.fillRect(-f * 5 - 1, -3 + bob, 3, 7);
+    }
+
+    // Visor with one LED eye
+    ctx.fillStyle = pal.darkest;
+    ctx.fillRect(f * 1 - 3, -hh + 2 + bob, 6, 3);
+    ctx.fillStyle = pal.lightest;
+    ctx.fillRect(f * 2 - 1, -hh + 3 + bob, 2, 1);
+
+    // Front nozzle
+    ctx.fillStyle = pal.dark;
+    if (p.state === 'inhaling') {
       ctx.beginPath();
-      ctx.ellipse(-3 + Math.sin(spinAngle) * 4, radius - 1, 3, 2, 0, 0, Math.PI * 2);
-      ctx.ellipse(3 - Math.sin(spinAngle) * 4, radius - 1, 3, 2, 0, 0, Math.PI * 2);
+      ctx.moveTo(f * hw, -1 + bob);
+      ctx.lineTo(f * (hw + 5), -5 + bob);
+      ctx.lineTo(f * (hw + 5), 5 + bob);
+      ctx.lineTo(f * hw, 2 + bob);
+      ctx.closePath();
       ctx.fill();
-    } else if (p.state === 'flying') {
-      // Little nub arms flapping
-      const flap = Math.sin(p.animTick * 0.5) * 2;
-      ctx.fillRect(-radius - 1, flap, 2, 2);
-      ctx.fillRect(radius - 1, flap, 2, 2);
-      // Feet tucked in
-      ctx.beginPath();
-      ctx.arc(-2.5, radius - 1, 2, 0, Math.PI * 2);
-      ctx.arc(2.5, radius - 1, 2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.stroke();
+      // Suction lines
+      ctx.fillStyle = pal.light;
+      const t = p.animTick % 6;
+      ctx.fillRect(f * (hw + 7 + t), -3 + bob, f * 3, 1);
+      ctx.fillRect(f * (hw + 9 + t), 2 + bob, f * 3, 1);
     } else {
-      // Walking feet
-      const footCycle = p.vx !== 0 ? Math.sin(p.animTick * 0.4) * 2 : 0;
-      ctx.beginPath();
-      ctx.ellipse(-3, radius - 1 + footCycle, 3, 2, 0, 0, Math.PI * 2);
-      ctx.ellipse(3, radius - 1 - footCycle, 3, 2, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillRect(f > 0 ? hw : -hw - 3, 0 + bob, 3, 3);
+    }
+
+    // Head propeller / antenna
+    ctx.fillStyle = pal.darkest;
+    ctx.fillRect(-0.5, -hh - 3 + bob, 1, 3);
+    if (p.state === 'flying') {
+      const span = Math.abs(Math.sin(p.animTick * 0.6)) * 6 + 1;
+      ctx.fillRect(-span, -hh - 4 + bob, span * 2, 1.5);
+    } else if (p.state === 'dancing') {
+      ctx.fillStyle = Math.floor(p.danceTimer / 6) % 2 ? pal.lightest : pal.dark;
+      ctx.fillRect(-1.5, -hh - 5 + bob, 3, 3);
+    } else {
+      ctx.fillRect(-1.5, -hh - 4 + bob, 3, 1.5);
     }
 
     ctx.restore();
@@ -1331,19 +1351,19 @@ export class KirbyEngine {
 
     // Lives
     ctx.fillText(`x${Math.max(0, this.player.lives)}`, 108, 139);
-    // Little Kirby icon for lives
+    // Little bot icon for lives
     ctx.fillStyle = pal.light;
-    ctx.beginPath();
-    ctx.arc(102, 136, 3, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillRect(99, 133, 6, 5);
+    ctx.fillStyle = pal.darkest;
+    ctx.fillRect(100, 134, 4, 1);
 
     // Stage tag
     ctx.fillStyle = pal.lightest;
     ctx.fillText('1-1', 134, 139);
 
-    // If Whispy Woods is active, display Boss HP bar at top
+    // If the Rust Mill is active, display Boss HP bar at top
     if (this.bossActive) {
-      const boss = this.level.enemies.find((e) => e.type === 'whispy_woods');
+      const boss = this.level.enemies.find((e) => e.type === 'rust_mill');
       if (boss && boss.hp > 0) {
         ctx.fillStyle = pal.darkest;
         ctx.fillRect(94, 4, 62, 13);
@@ -1366,40 +1386,33 @@ export class KirbyEngine {
     const ctx = this.ctx;
     const pal = this.palette;
 
-    // Classic Title
     ctx.fillStyle = pal.darkest;
     ctx.font = '11px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText("★ KIRBY'S DREAM LAND ★", GB_WIDTH / 2, 38);
+    ctx.fillText('⚙ BLOWBOT ⚙', GB_WIDTH / 2, 38);
 
     ctx.font = '8px monospace';
-    ctx.fillText('1992 RETRO GB TRIBUTE', GB_WIDTH / 2, 52);
+    ctx.fillText('ADVENTURE ON GEAR ISLE', GB_WIDTH / 2, 52);
 
-    // Kirby Sprite in center
+    // Big bot portrait
     const kx = GB_WIDTH / 2;
     const ky = 76;
-    ctx.fillStyle = pal.light;
     ctx.strokeStyle = pal.darkest;
     ctx.lineWidth = 1.5;
+    ctx.fillStyle = pal.light;
     ctx.beginPath();
-    ctx.arc(kx, ky, 10, 0, Math.PI * 2);
+    ctx.roundRect(kx - 11, ky - 9, 22, 18, 3);
     ctx.fill();
     ctx.stroke();
-
-    // Eyes & Smile
     ctx.fillStyle = pal.darkest;
-    ctx.fillRect(kx - 3, ky - 4, 2, 4);
-    ctx.fillRect(kx + 1, ky - 4, 2, 4);
-    ctx.beginPath();
-    ctx.arc(kx, ky + 1, 2, 0, Math.PI);
-    ctx.fill();
-
-    // Little feet
-    ctx.fillStyle = pal.dark;
-    ctx.beginPath();
-    ctx.ellipse(kx - 6, ky + 9, 4, 2.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(kx + 6, ky + 9, 4, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillRect(kx - 7, ky - 6, 14, 5);
+    ctx.fillRect(kx - 13, ky + 9, 26, 4);
+    ctx.fillRect(kx + 11, ky + 1, 5, 4);
+    ctx.fillRect(kx - 0.5, ky - 14, 1, 5);
+    const span = Math.abs(Math.sin(Date.now() / 90)) * 9 + 1;
+    ctx.fillRect(kx - span, ky - 15, span * 2, 1.5);
+    ctx.fillStyle = pal.lightest;
+    ctx.fillRect(kx + 1, ky - 5, 3, 2);
 
     // Flashing Press Start
     const tick = Math.floor(Date.now() / 500) % 2;
@@ -1410,7 +1423,7 @@ export class KirbyEngine {
 
     ctx.font = '7px monospace';
     ctx.fillStyle = pal.dark;
-    ctx.fillText('© 1992 HAL / WEB REMAKE', GB_WIDTH / 2, 126);
+    ctx.fillText('ORIGINAL WEB GAME 2026', GB_WIDTH / 2, 126);
     ctx.textAlign = 'left';
   }
 

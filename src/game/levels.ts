@@ -33,7 +33,7 @@ export function createGreenGreensLevel(): LevelData {
 
     // High tree trunks & cloud platforms (reward flying)
     { x: 420, y: 78, w: 48, h: 12 },
-    { x: 500, y: 52, w: 40, h: 12 }, // Cloud with Maxim Tomato!
+    { x: 500, y: 52, w: 40, h: 12 }, // Cloud with a Power Cell!
     { x: 550, y: 92, w: 32, h: 34 },
 
     // Ruin & Pillar zone
@@ -47,35 +47,35 @@ export function createGreenGreensLevel(): LevelData {
   // Destructible Star Blocks
   const blocks: Block[] = [
     // Stack 1 at x: 130
-    { id: 'b1', x: 136, y: 110, w: 16, h: 16, type: 'star', destructible: true },
-    { id: 'b2', x: 136, y: 94,  w: 16, h: 16, type: 'star', destructible: true },
+    { id: 'b1', x: 136, y: 110, w: 16, h: 16, type: 'scrap', destructible: true },
+    { id: 'b2', x: 136, y: 94,  w: 16, h: 16, type: 'scrap', destructible: true },
 
     // Barrier at x: 300
-    { id: 'b3', x: 296, y: 110, w: 16, h: 16, type: 'star', destructible: true },
-    { id: 'b4', x: 296, y: 94,  w: 16, h: 16, type: 'star', destructible: true },
+    { id: 'b3', x: 296, y: 110, w: 16, h: 16, type: 'scrap', destructible: true },
+    { id: 'b4', x: 296, y: 94,  w: 16, h: 16, type: 'scrap', destructible: true },
 
     // Bridge blocks across pit
-    { id: 'b5', x: 320, y: 116, w: 16, h: 10, type: 'star', destructible: true },
+    { id: 'b5', x: 320, y: 116, w: 16, h: 10, type: 'scrap', destructible: true },
 
     // Sky secret blocks
-    { id: 'b6', x: 490, y: 52,  w: 10, h: 12, type: 'star', destructible: true },
+    { id: 'b6', x: 490, y: 52,  w: 10, h: 12, type: 'scrap', destructible: true },
 
     // Wall guarding the ruins
-    { id: 'b7', x: 740, y: 110, w: 16, h: 16, type: 'star', destructible: true },
-    { id: 'b8', x: 740, y: 94,  w: 16, h: 16, type: 'star', destructible: true },
-    { id: 'b9', x: 740, y: 78,  w: 16, h: 16, type: 'star', destructible: true },
+    { id: 'b7', x: 740, y: 110, w: 16, h: 16, type: 'scrap', destructible: true },
+    { id: 'b8', x: 740, y: 94,  w: 16, h: 16, type: 'scrap', destructible: true },
+    { id: 'b9', x: 740, y: 78,  w: 16, h: 16, type: 'scrap', destructible: true },
 
     // Boss arena pre-gate
-    { id: 'b10', x: 910, y: 110, w: 16, h: 16, type: 'star', destructible: true },
-    { id: 'b11', x: 910, y: 94,  w: 16, h: 16, type: 'star', destructible: true },
+    { id: 'b10', x: 910, y: 110, w: 16, h: 16, type: 'scrap', destructible: true },
+    { id: 'b11', x: 910, y: 94,  w: 16, h: 16, type: 'scrap', destructible: true },
   ];
 
   // Enemies
   const enemies: Enemy[] = [
-    // Section 1: Intro Waddle Dees
+    // Section 1: Intro Gear Beetles
     {
       id: 'e1',
-      type: 'waddle_dee',
+      type: 'gear_beetle',
       x: 100,
       y: 82,
       w: 12,
@@ -89,7 +89,7 @@ export function createGreenGreensLevel(): LevelData {
     },
     {
       id: 'e2',
-      type: 'waddle_dee',
+      type: 'gear_beetle',
       x: 220,
       y: 114,
       w: 12,
@@ -102,10 +102,10 @@ export function createGreenGreensLevel(): LevelData {
       canInhale: true,
     },
 
-    // Flying Bronto Burt 1
+    // Flying Paper Bat 1
     {
       id: 'e3',
-      type: 'bronto_burt',
+      type: 'paper_bat',
       x: 370,
       y: 45,
       w: 12,
@@ -120,10 +120,10 @@ export function createGreenGreensLevel(): LevelData {
       canInhale: true,
     },
 
-    // Poppy Bros Jr hopping with apples
+    // Plug Hoppers bouncing with nuts
     {
       id: 'e4',
-      type: 'poppy_bros',
+      type: 'plug_hopper',
       x: 440,
       y: 64,
       w: 12,
@@ -137,10 +137,10 @@ export function createGreenGreensLevel(): LevelData {
       actionTimer: 60,
     },
 
-    // Flying Bronto Burt 2
+    // Flying Paper Bat 2
     {
       id: 'e5',
-      type: 'bronto_burt',
+      type: 'paper_bat',
       x: 580,
       y: 50,
       w: 12,
@@ -155,10 +155,10 @@ export function createGreenGreensLevel(): LevelData {
       canInhale: true,
     },
 
-    // Gordo (Invulnerable spike ball!)
+    // Spike Mine (invulnerable)
     {
       id: 'e6',
-      type: 'gordo',
+      type: 'spike_mine',
       x: 710,
       y: 40,
       w: 14,
@@ -173,10 +173,10 @@ export function createGreenGreensLevel(): LevelData {
       canInhale: false, // Cannot be inhaled!
     },
 
-    // Ground patrol Waddle Dees
+    // Ground patrol Gear Beetles
     {
       id: 'e7',
-      type: 'waddle_dee',
+      type: 'gear_beetle',
       x: 820,
       y: 114,
       w: 12,
@@ -190,7 +190,7 @@ export function createGreenGreensLevel(): LevelData {
     },
     {
       id: 'e8',
-      type: 'poppy_bros',
+      type: 'plug_hopper',
       x: 860,
       y: 114,
       w: 12,
@@ -204,10 +204,10 @@ export function createGreenGreensLevel(): LevelData {
       actionTimer: 90,
     },
 
-    // BOSS: Whispy Woods!
+    // BOSS: Rust Mill!
     {
-      id: 'boss_whispy',
-      type: 'whispy_woods',
+      id: 'boss_mill',
+      type: 'rust_mill',
       x: 1330,
       y: 30,
       w: 48,
@@ -225,11 +225,11 @@ export function createGreenGreensLevel(): LevelData {
 
   // Pickable Items
   const items: Item[] = [
-    // Secret Maxim Tomato atop clouds
-    { id: 'm1', type: 'maxim_tomato', x: 512, y: 38, w: 12, h: 12, collected: false },
-    // Energy Apple
-    { id: 'a1', type: 'apple', x: 260, y: 82, w: 10, h: 10, collected: false },
-    { id: 'a2', type: 'apple', x: 840, y: 114, w: 10, h: 10, collected: false },
+    // Secret Power Cell atop clouds
+    { id: 'm1', type: 'power_cell', x: 512, y: 38, w: 12, h: 12, collected: false },
+    // Energy Nut
+    { id: 'a1', type: 'nut', x: 260, y: 82, w: 10, h: 10, collected: false },
+    { id: 'a2', type: 'nut', x: 840, y: 114, w: 10, h: 10, collected: false },
   ];
 
   const goal: LevelGoal = {

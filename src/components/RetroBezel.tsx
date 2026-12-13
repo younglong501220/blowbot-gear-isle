@@ -31,7 +31,7 @@ export const RetroBezel: React.FC<RetroBezelProps> = ({
 
   if (mode === 'screen-only') {
     return (
-      <div className="flex flex-col items-center justify-center w-full">
+      <div data-fit="block" className="flex flex-col items-center justify-center w-full">
         <div className="relative p-2.5 sm:p-4 rounded-xl bg-neutral-900 border-2 sm:border-4 border-neutral-800 shadow-2xl">
           {children}
         </div>
@@ -41,7 +41,7 @@ export const RetroBezel: React.FC<RetroBezelProps> = ({
 
   // Original "Pocket LCD" handheld chassis
   return (
-    <div className="relative w-full max-w-[360px] sm:max-w-[420px] bg-[#3a9d8f] text-neutral-800 rounded-t-[32px] rounded-b-[64px] p-5 sm:p-7 shadow-[0_25px_60px_rgba(0,0,0,0.85),inset_0_2px_4px_rgba(255,255,255,0.7),inset_0_-8px_14px_rgba(0,0,0,0.3)] border border-[#2c7a6f] select-none mx-auto transition-all">
+    <div data-fit="block" className="relative w-full max-w-[360px] sm:max-w-[420px] bg-[#3a9d8f] text-neutral-800 rounded-t-[32px] rounded-b-[64px] p-5 sm:p-7 shadow-[0_25px_60px_rgba(0,0,0,0.85),inset_0_2px_4px_rgba(255,255,255,0.7),inset_0_-8px_14px_rgba(0,0,0,0.3)] border border-[#2c7a6f] select-none mx-auto transition-all">
       {/* Top Grooves */}
       <div className="absolute top-2.5 left-8 right-8 flex justify-between h-1.5 opacity-40">
         <div className="w-14 h-full bg-[#24635a] rounded-full"></div>

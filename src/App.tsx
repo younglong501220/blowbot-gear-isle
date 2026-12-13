@@ -115,7 +115,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-200 flex flex-col font-sans selection:bg-emerald-900 selection:text-white">
       {/* 1. Header conforming to universal 3-zone contract */}
-      <header className="border-b border-neutral-800 bg-neutral-900/90 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+      <header data-fit="keep" className="border-b border-neutral-800 bg-neutral-900/90 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-8 py-3.5 flex items-center justify-between">
         {/* Zone 1: Single text element wordmark */}
         <div className="flex items-center gap-2">
           <span className="font-['Press_Start_2P',monospace] text-xs sm:text-sm font-bold tracking-wider text-emerald-400">
@@ -190,7 +190,7 @@ export default function App() {
       {/* 2. Main Game Viewport */}
       <main className="flex-1 flex flex-col items-center justify-center p-3 sm:p-6 max-w-6xl mx-auto w-full">
         {/* Status & Dashboard Bar */}
-        <div className="w-full max-w-xl flex flex-wrap items-center justify-between gap-3 mb-4 px-2 font-mono text-xs text-neutral-400">
+        <div data-fit="keep" className="w-full max-w-xl flex flex-wrap items-center justify-between gap-3 mb-4 px-2 font-mono text-xs text-neutral-400">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1 text-amber-400 font-semibold">
               <Trophy className="w-3.5 h-3.5" />

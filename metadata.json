@@ -1,6 +1,0 @@
-{
-  "name": "鼓風小機 BLOWBOT：齒輪島大冒險",
-  "description": "原創 8-bit 掌機風平台動作遊戲：操作吸塵小機器人吸入敵人、射出廢鐵方塊、用螺旋槳飛行，挑戰失控的鏽風車巨人。",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
